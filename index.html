@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloco de Notas com Imagem</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0b0b0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      color: #fff;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .controls {
+      margin-bottom: 18px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .controls label,
+    .controls button {
+      background: #181818;
+      color: #fff;
+      border: 1px solid #333;
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .controls label:hover,
+    .controls button:hover {
+      background: #242424;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .note-box {
+      position: relative;
+      min-height: 520px;
+      border-radius: 24px;
+      overflow: hidden;
+      background-image: url('');
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Camada escura na frente da imagem para o texto ficar legível */
+    .note-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 0.78),
+        rgba(0, 0, 0, 0.52),
+        rgba(0, 0, 0, 0.72)
+      );
+      z-index: 1;
+    }
+
+    /* Brilho/sombra interna elegante */
+    .note-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(255,255,255,0.12), transparent 35%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .note-content {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      min-height: 520px;
+      padding: 40px;
+      outline: none;
+      font-size: 28px;
+      line-height: 1.45;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
+      white-space: pre-wrap;
+    }
+
+    .note-content:empty::before {
+      content: "Escreva seu texto aqui...";
+      color: rgba(255, 255, 255, 0.45);
+      font-weight: 500;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 14px;
+      }
+
+      .note-box,
+      .note-content {
+        min-height: 460px;
+      }
+
+      .note-content {
+        padding: 26px;
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="controls">
+      <label for="imageInput">Colocar imagem de fundo</label>
+      <input type="file" id="imageInput" accept="image/*" />
+
+      <button onclick="clearText()">Limpar texto</button>
+      <button onclick="copyText()">Copiar texto</button>
+    </div>
+
+    <div class="note-box" id="noteBox">
+      <div class="note-content" id="noteContent" contenteditable="true"></div>
+    </div>
+  </div>
+
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const noteBox = document.getElementById('noteBox');
+    const noteContent = document.getElementById('noteContent');
+
+    imageInput.addEventListener('change', function () {
+      const file = this.files[0];
+
+      if (!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = function (event) {
+        noteBox.style.backgroundImage = `url('${event.target.result}')`;
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    function clearText() {
+      noteContent.innerText = '';
+    }
+
+    function copyText() {
+      const text = noteContent.innerText.trim();
+
+      if (!text) {
+        alert('Digite algo antes de copiar.');
+        return;
+      }
+
+      navigator.clipboard.writeText(text)
+        .then(() => alert('Texto copiado!'))
+        .catch(() => alert('Não foi possível copiar o texto.'));
+    }
+  </script>
+</body>
+</html>

@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bloco de Notas com Imagem</title>
+  <title>Mural de Sonhos Premium</title>
 
   <style>
+    :root {
+      --gold: #f5c542;
+      --gold-strong: #ffbf00;
+      --scroll-duration: 35s;
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -15,171 +21,698 @@
 
     body {
       min-height: 100vh;
-      background: #0b0b0b;
+      background: #070707;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 30px;
+      padding: 24px;
       color: #fff;
     }
 
-    .container {
+    .app {
       width: 100%;
-      max-width: 900px;
+      max-width: 1100px;
     }
 
     .controls {
-      margin-bottom: 18px;
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       align-items: center;
+      margin-bottom: 14px;
     }
 
     .controls label,
-    .controls button {
-      background: #181818;
+    .controls button,
+    .controls select {
+      background: #171717;
       color: #fff;
       border: 1px solid #333;
-      padding: 12px 16px;
+      padding: 11px 14px;
       border-radius: 10px;
       cursor: pointer;
       font-size: 14px;
-      transition: 0.2s;
+      transition: 0.2s ease;
     }
 
     .controls label:hover,
-    .controls button:hover {
-      background: #242424;
+    .controls button:hover,
+    .controls select:hover {
+      background: #262626;
+      border-color: #555;
+    }
+
+    .controls .danger:hover {
+      background: #411;
+      border-color: #933;
     }
 
     input[type="file"] {
       display: none;
     }
 
-    .note-box {
+    .counter {
+      margin-left: auto;
+      color: rgba(255,255,255,0.75);
+      font-size: 14px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .stage {
       position: relative;
-      min-height: 520px;
-      border-radius: 24px;
+      height: 640px;
+      border-radius: 28px;
       overflow: hidden;
-      background-image: url('');
+      background-image: linear-gradient(135deg, #171717, #050505);
       background-size: cover;
       background-position: center;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 35px 100px rgba(0,0,0,0.78);
+      isolation: isolate;
     }
 
-    /* Camada escura na frente da imagem para o texto ficar legível */
-    .note-box::before {
+    .stage::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        135deg,
-        rgba(0, 0, 0, 0.78),
-        rgba(0, 0, 0, 0.52),
-        rgba(0, 0, 0, 0.72)
-      );
       z-index: 1;
+      background: linear-gradient(135deg, rgba(0,0,0,0.86), rgba(0,0,0,0.48), rgba(0,0,0,0.84));
     }
 
-    /* Brilho/sombra interna elegante */
-    .note-box::after {
+    .stage::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at top left, rgba(255,255,255,0.12), transparent 35%);
       z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at top left, rgba(245,197,66,0.20), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,0.08), transparent 32%);
+    }
+
+    .fade-top,
+    .fade-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 160px;
+      z-index: 8;
       pointer-events: none;
     }
 
-    .note-content {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      min-height: 520px;
-      padding: 40px;
-      outline: none;
-      font-size: 28px;
-      line-height: 1.45;
-      font-weight: 700;
+    .fade-top {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.96), transparent);
+    }
+
+    .fade-bottom {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.97), transparent);
+    }
+
+    .teleprompter {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .teleprompter.active {
+      opacity: 1;
+    }
+
+    .track {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      padding: 0 46px 220px;
+      will-change: transform;
+      animation: scrollDreams var(--scroll-duration) linear infinite;
+      animation-play-state: paused;
+    }
+
+    .teleprompter.active .track {
+      animation-play-state: running;
+    }
+
+    @keyframes scrollDreams {
+      from { transform: translateY(0); }
+      to { transform: translateY(calc(-100% - 760px)); }
+    }
+
+    .dream-card {
+      width: min(820px, 94%);
+      margin: 0 auto 34px;
+      padding: 26px 30px;
+      border-radius: 24px;
+      background: rgba(0,0,0,0.50);
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 22px 70px rgba(0,0,0,0.55);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.95);
+    }
+
+    .dream-name {
+      color: var(--gold);
+      font-size: 24px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .dream-text {
+      font-size: 34px;
+      line-height: 1.25;
+      font-weight: 900;
       color: #fff;
-      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
-      white-space: pre-wrap;
     }
 
-    .note-content:empty::before {
-      content: "Escreva seu texto aqui...";
-      color: rgba(255, 255, 255, 0.45);
-      font-weight: 500;
+    .writing {
+      position: relative;
+      z-index: 9;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 36px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    @media (max-width: 600px) {
-      body {
-        padding: 14px;
-      }
+    .stage.teleprompter-on .writing {
+      opacity: 0.12;
+      transform: scale(0.995);
+    }
 
-      .note-box,
-      .note-content {
-        min-height: 460px;
-      }
+    .saved-list {
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 8px;
+      margin-bottom: 18px;
+      scroll-behavior: smooth;
+    }
 
-      .note-content {
-        padding: 26px;
-        font-size: 22px;
-      }
+    .saved-list::-webkit-scrollbar { width: 7px; }
+    .saved-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.24); border-radius: 999px; }
+
+    .saved-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 10px;
+      padding: 13px 14px;
+      border-left: 4px solid var(--gold);
+      background: rgba(0,0,0,0.42);
+      border-radius: 13px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+    }
+
+    .saved-name {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 5px;
+    }
+
+    .saved-dream {
+      color: rgba(255,255,255,0.96);
+      font-size: 17px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .delete-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover { background: rgba(255,40,40,0.25); }
+
+    .panel {
+      background: rgba(0,0,0,0.52);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.55);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel-title {
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .name-input,
+    .dream-input {
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      color: #fff;
+      outline: none;
+      padding: 15px 16px;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.75);
+    }
+
+    .name-input {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .dream-input {
+      min-height: 78px;
+      resize: vertical;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .name-input::placeholder,
+    .dream-input::placeholder {
+      color: rgba(255,255,255,0.38);
+      text-transform: none;
+    }
+
+    .mini-help {
+      margin-top: 10px;
+      color: rgba(255,255,255,0.62);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 780px) {
+      body { padding: 12px; }
+      .stage { height: 610px; border-radius: 22px; }
+      .writing { padding: 20px; }
+      .track { padding: 0 18px 190px; }
+      .dream-card { padding: 20px; margin-bottom: 26px; }
+      .dream-name { font-size: 18px; }
+      .dream-text { font-size: 25px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .name-input { font-size: 19px; }
+      .dream-input { font-size: 21px; }
+      .counter { margin-left: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="app">
     <div class="controls">
-      <label for="imageInput">Colocar imagem de fundo</label>
+      <label for="imageInput">Imagem de fundo</label>
       <input type="file" id="imageInput" accept="image/*" />
 
-      <button onclick="clearText()">Limpar texto</button>
-      <button onclick="copyText()">Copiar texto</button>
+      <button id="toggleBtn" onclick="toggleTeleprompter()">Iniciar teleprompter</button>
+      <button onclick="exportDreams()">Exportar</button>
+      <button onclick="importDreamsClick()">Importar</button>
+      <input type="file" id="importInput" accept="application/json" />
+      <button class="danger" onclick="clearAll()">Limpar tudo</button>
+
+      <select id="speedSelect" onchange="changeSpeed()">
+        <option value="55">Muito lento</option>
+        <option value="42">Lento</option>
+        <option value="30" selected>Normal</option>
+        <option value="20">Rápido</option>
+        <option value="14">Muito rápido</option>
+      </select>
+
+      <span class="counter" id="counter">0 sonhos</span>
     </div>
 
-    <div class="note-box" id="noteBox">
-      <div class="note-content" id="noteContent" contenteditable="true"></div>
+    <div class="stage" id="stage">
+      <div class="fade-top"></div>
+      <div class="fade-bottom"></div>
+
+      <div class="teleprompter" id="teleprompter">
+        <div class="track" id="track"></div>
+      </div>
+
+      <div class="writing" id="writing">
+        <div class="saved-list" id="savedList"></div>
+
+        <div class="panel">
+          <div class="panel-title">Mural de sonhos</div>
+
+          <div class="form-grid">
+            <input id="nameInput" class="name-input" type="text" maxlength="40" placeholder="Nome da pessoa" autocomplete="off" />
+            <textarea id="dreamInput" class="dream-input" maxlength="350" placeholder="Escreva o sonho aqui e aperte ENTER para salvar..."></textarea>
+          </div>
+
+          <div class="mini-help">Enter salva. Shift + Enter quebra linha. Se ficar 5 segundos parado, o teleprompter começa sozinho.</div>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
+    const STORAGE_DREAMS = 'muralSonhosPremiumV2';
+    const STORAGE_BG = 'muralSonhosBackgroundV2';
+
+    const stage = document.getElementById('stage');
+    const teleprompter = document.getElementById('teleprompter');
+    const track = document.getElementById('track');
+    const savedList = document.getElementById('savedList');
+    const nameInput = document.getElementById('nameInput');
+    const dreamInput = document.getElementById('dreamInput');
     const imageInput = document.getElementById('imageInput');
-    const noteBox = document.getElementById('noteBox');
-    const noteContent = document.getElementById('noteContent');
+    const importInput = document.getElementById('importInput');
+    const speedSelect = document.getElementById('speedSelect');
+    const counter = document.getElementById('counter');
+    const toggleBtn = document.getElementById('toggleBtn');
 
-    imageInput.addEventListener('change', function () {
-      const file = this.files[0];
+    let dreams = safeParse(localStorage.getItem(STORAGE_DREAMS), []);
+    let idleTimer = null;
+    let isTeleprompterRunning = false;
+    let manualStopUntilInput = false;
+    const IDLE_DELAY = 5000;
 
-      if (!file) return;
+    init();
 
-      const reader = new FileReader();
+    function init() {
+      const savedBg = localStorage.getItem(STORAGE_BG);
+      if (savedBg) stage.style.backgroundImage = `url('${savedBg}')`;
 
-      reader.onload = function (event) {
-        noteBox.style.backgroundImage = `url('${event.target.result}')`;
-      };
-
-      reader.readAsDataURL(file);
-    });
-
-    function clearText() {
-      noteContent.innerText = '';
+      renderAll();
+      changeSpeed();
+      bindEvents();
+      resetIdleTimer();
     }
 
-    function copyText() {
-      const text = noteContent.innerText.trim();
+    function bindEvents() {
+      imageInput.addEventListener('change', handleBackgroundUpload);
+      importInput.addEventListener('change', handleImport);
+
+      dreamInput.addEventListener('keydown', (event) => {
+        manualStopUntilInput = false;
+        stopTeleprompter(false);
+        resetIdleTimer();
+
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          addDream();
+        }
+      });
+
+      nameInput.addEventListener('keydown', (event) => {
+        manualStopUntilInput = false;
+        stopTeleprompter(false);
+        resetIdleTimer();
+
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          dreamInput.focus();
+        }
+      });
+
+      ['input', 'mousemove', 'click', 'touchstart', 'scroll'].forEach(evt => {
+        document.addEventListener(evt, () => {
+          if (evt === 'input') manualStopUntilInput = false;
+          stopTeleprompter(false);
+          resetIdleTimer();
+        }, { passive: true });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopTeleprompter(false);
+        else resetIdleTimer();
+      });
+    }
+
+    function addDream() {
+      const name = cleanText(nameInput.value) || 'Anônimo';
+      const text = cleanText(dreamInput.value);
 
       if (!text) {
-        alert('Digite algo antes de copiar.');
+        dreamInput.focus();
         return;
       }
 
-      navigator.clipboard.writeText(text)
-        .then(() => alert('Texto copiado!'))
-        .catch(() => alert('Não foi possível copiar o texto.'));
+      dreams.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        name,
+        text,
+        createdAt: new Date().toISOString()
+      });
+
+      saveDreams();
+      dreamInput.value = '';
+      nameInput.value = '';
+      renderAll();
+      savedList.scrollTop = savedList.scrollHeight;
+      nameInput.focus();
+      resetIdleTimer();
+    }
+
+    function renderAll() {
+      renderSavedList();
+      renderTeleprompter();
+      updateCounter();
+    }
+
+    function renderSavedList() {
+      const fragment = document.createDocumentFragment();
+      savedList.innerHTML = '';
+
+      dreams.forEach((dream, index) => {
+        const item = document.createElement('div');
+        item.className = 'saved-item';
+
+        const content = document.createElement('div');
+        content.innerHTML = `
+          <div class="saved-name">${index + 1}. ${escapeHtml(dream.name)}</div>
+          <div class="saved-dream">${escapeHtml(dream.text)}</div>
+        `;
+
+        const del = document.createElement('button');
+        del.className = 'delete-btn';
+        del.textContent = '×';
+        del.title = 'Remover';
+        del.onclick = () => deleteDream(dream.id);
+
+        item.appendChild(content);
+        item.appendChild(del);
+        fragment.appendChild(item);
+      });
+
+      savedList.appendChild(fragment);
+    }
+
+    function renderTeleprompter() {
+      track.innerHTML = '';
+
+      if (dreams.length === 0) {
+        const empty = createDreamCard('Comece agora', 'Escreva o primeiro sonho no mural.');
+        track.appendChild(empty);
+        return;
+      }
+
+      const repeatCount = dreams.length < 6 ? Math.ceil(12 / dreams.length) : 2;
+      const fullList = [];
+
+      for (let i = 0; i < repeatCount; i++) {
+        fullList.push(...dreams);
+      }
+
+      const fragment = document.createDocumentFragment();
+      fullList.forEach(dream => {
+        fragment.appendChild(createDreamCard(dream.name, dream.text));
+      });
+
+      track.appendChild(fragment);
+    }
+
+    function createDreamCard(name, text) {
+      const card = document.createElement('div');
+      card.className = 'dream-card';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'dream-name';
+      nameEl.textContent = name;
+
+      const textEl = document.createElement('div');
+      textEl.className = 'dream-text';
+      textEl.textContent = text;
+
+      card.appendChild(nameEl);
+      card.appendChild(textEl);
+      return card;
+    }
+
+    function startTeleprompter(manual = false) {
+      if (dreams.length === 0) return;
+      if (manual) manualStopUntilInput = false;
+
+      renderTeleprompter();
+      restartAnimation();
+      teleprompter.classList.add('active');
+      stage.classList.add('teleprompter-on');
+      isTeleprompterRunning = true;
+      toggleBtn.textContent = 'Parar teleprompter';
+    }
+
+    function stopTeleprompter(manual = true) {
+      teleprompter.classList.remove('active');
+      stage.classList.remove('teleprompter-on');
+      isTeleprompterRunning = false;
+      toggleBtn.textContent = 'Iniciar teleprompter';
+      if (manual) manualStopUntilInput = true;
+    }
+
+    function toggleTeleprompter() {
+      if (isTeleprompterRunning) stopTeleprompter(true);
+      else startTeleprompter(true);
+    }
+
+    function restartAnimation() {
+      track.style.animation = 'none';
+      track.offsetHeight;
+      track.style.animation = '';
+      changeSpeed();
+    }
+
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (!manualStopUntilInput && dreams.length > 0 && !isTyping()) {
+          startTeleprompter(false);
+        }
+      }, IDLE_DELAY);
+    }
+
+    function isTyping() {
+      return document.activeElement === nameInput || document.activeElement === dreamInput;
+    }
+
+    function changeSpeed() {
+      document.documentElement.style.setProperty('--scroll-duration', `${speedSelect.value}s`);
+    }
+
+    function deleteDream(id) {
+      dreams = dreams.filter(d => d.id !== id);
+      saveDreams();
+      renderAll();
+      resetIdleTimer();
+    }
+
+    function clearAll() {
+      const ok = confirm('Tem certeza que deseja apagar todos os sonhos?');
+      if (!ok) return;
+      dreams = [];
+      saveDreams();
+      renderAll();
+      stopTeleprompter(true);
+    }
+
+    function exportDreams() {
+      const data = JSON.stringify(dreams, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mural-de-sonhos.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importDreamsClick() {
+      importInput.click();
+    }
+
+    function handleImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!Array.isArray(imported)) throw new Error('Formato inválido');
+
+          dreams = imported.map(item => ({
+            id: item.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+            name: cleanText(item.name || 'Anônimo'),
+            text: cleanText(item.text || ''),
+            createdAt: item.createdAt || new Date().toISOString()
+          })).filter(item => item.text);
+
+          saveDreams();
+          renderAll();
+          resetIdleTimer();
+        } catch (error) {
+          alert('Arquivo inválido. Use um JSON exportado por este mural.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function handleBackgroundUpload() {
+      const file = imageInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = event => {
+        stage.style.backgroundImage = `url('${event.target.result}')`;
+        localStorage.setItem(STORAGE_BG, event.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateCounter() {
+      counter.textContent = dreams.length === 1 ? '1 sonho' : `${dreams.length} sonhos`;
+    }
+
+    function saveDreams() {
+      localStorage.setItem(STORAGE_DREAMS, JSON.stringify(dreams));
+    }
+
+    function cleanText(text) {
+      return String(text || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function safeParse(value, fallback) {
+      try {
+        const parsed = JSON.parse(value);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch {
+        return fallback;
+      }
     }
   </script>
 </body>
